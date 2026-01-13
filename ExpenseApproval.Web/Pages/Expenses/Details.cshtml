@@ -1,0 +1,70 @@
+@page "{id:guid}"
+@model ExpenseApproval.Web.Pages.Expenses.DetailsModel
+@{
+    ViewData["Title"] = "Expense Details";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Expense Details</h1>
+    <a class="btn btn-outline-secondary" asp-page="/Expenses/Index">Back</a>
+</div>
+
+<dl class="row">
+    <dt class="col-sm-3">Description</dt>
+    <dd class="col-sm-9">@Model.Expense.Description</dd>
+
+    <dt class="col-sm-3">Amount</dt>
+    <dd class="col-sm-9">@Model.Expense.Amount.ToString("C")</dd>
+
+    <dt class="col-sm-3">Spent On</dt>
+    <dd class="col-sm-9">@Model.Expense.SpentOnDate.ToLocalTime().ToString("d")</dd>
+
+    <dt class="col-sm-3">Status</dt>
+    <dd class="col-sm-9"><span class="badge bg-secondary">@Model.Expense.Status</span></dd>
+
+    <dt class="col-sm-3">Owner</dt>
+    <dd class="col-sm-9">@Model.Expense.Owner?.UserName</dd>
+
+    <dt class="col-sm-3">Created</dt>
+    <dd class="col-sm-9">@Model.Expense.CreatedAt.ToLocalTime().ToString("g")</dd>
+
+    <dt class="col-sm-3">Submitted</dt>
+    <dd class="col-sm-9">@Model.Expense.SubmittedAt?.ToLocalTime().ToString("g")</dd>
+
+    <dt class="col-sm-3">Decision</dt>
+    <dd class="col-sm-9">
+        @if (Model.Expense.DecidedAt.HasValue)
+        {
+            <span>@Model.Expense.Approver?.UserName on @Model.Expense.DecidedAt.Value.ToLocalTime().ToString("g")</span>
+        }
+        else
+        {
+            <span class="text-muted">Not decided</span>
+        }
+    </dd>
+
+    <dt class="col-sm-3">Decision Comment</dt>
+    <dd class="col-sm-9">@(string.IsNullOrWhiteSpace(Model.Expense.DecisionComment) ? "None" : Model.Expense.DecisionComment)</dd>
+</dl>
+
+<div class="d-flex gap-2">
+    @if (Model.CanEditDraft)
+    {
+        <a class="btn btn-outline-primary" asp-page="/Expenses/Edit" asp-route-id="@Model.Expense.Id">Edit Draft</a>
+    }
+    @if (Model.CanSubmitDraft)
+    {
+        <form method="post" asp-page-handler="Submit" asp-route-id="@Model.Expense.Id" onsubmit="return confirm('Submit this expense for approval?');">
+            <button type="submit" class="btn btn-success">Submit for approval</button>
+        </form>
+    }
+    @if (Model.CanDecide)
+    {
+        <form method="post" asp-page-handler="Approve" asp-route-id="@Model.Expense.Id">
+            <button type="submit" class="btn btn-success">Approve</button>
+        </form>
+        <form method="post" asp-page-handler="Reject" asp-route-id="@Model.Expense.Id">
+            <button type="submit" class="btn btn-danger">Reject</button>
+        </form>
+    }
+</div>

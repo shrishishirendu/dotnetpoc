@@ -1,0 +1,50 @@
+@page
+@model ExpenseApproval.Web.Pages.Approvals.IndexModel
+@{
+    ViewData["Title"] = "Approval Inbox";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Approval Inbox</h1>
+</div>
+
+<div class="table-responsive">
+    <table class="table table-sm table-striped align-middle">
+        <thead>
+            <tr>
+                <th>Description</th>
+                <th>Owner</th>
+                <th>Amount</th>
+                <th>Spent On</th>
+                <th>Status</th>
+                <th>Submitted</th>
+                <th class="text-end">Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+        @if (!Model.PendingApprovals.Any())
+        {
+            <tr>
+                <td colspan="7" class="text-muted">No pending approvals.</td>
+            </tr>
+        }
+        else
+        {
+            foreach (var expense in Model.PendingApprovals)
+            {
+                <tr>
+                    <td>@expense.Description</td>
+                    <td>@expense.Owner?.UserName</td>
+                    <td>@expense.Amount.ToString("C")</td>
+                    <td>@expense.SpentOnDate.ToLocalTime().ToString("d")</td>
+                    <td><partial name="_StatusBadge" model="expense.Status" /></td>
+                    <td>@expense.SubmittedAt?.ToLocalTime().ToString("g")</td>
+                    <td class="text-end">
+                        <a class="btn btn-sm btn-outline-secondary" asp-page="/Approvals/Details" asp-route-id="@expense.Id">Review</a>
+                    </td>
+                </tr>
+            }
+        }
+        </tbody>
+    </table>
+</div>

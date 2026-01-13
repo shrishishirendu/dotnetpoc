@@ -1,0 +1,12 @@
+@model ExpenseApproval.Web.Models.ExpenseStatus
+@{
+    var badgeClass = Model switch
+    {
+        ExpenseApproval.Web.Models.ExpenseStatus.Submitted => "bg-info text-dark",
+        ExpenseApproval.Web.Models.ExpenseStatus.Approved => "bg-success",
+        ExpenseApproval.Web.Models.ExpenseStatus.Rejected => "bg-danger",
+        _ => "bg-secondary"
+    };
+}
+
+<span class="badge @badgeClass">@Model</span>

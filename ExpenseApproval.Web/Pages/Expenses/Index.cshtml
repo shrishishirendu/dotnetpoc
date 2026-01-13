@@ -1,0 +1,107 @@
+@page
+@model ExpenseApproval.Web.Pages.Expenses.IndexModel
+@{
+    ViewData["Title"] = "Expenses";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Expenses</h1>
+    <a class="btn btn-primary" asp-page="/Expenses/Create">New Expense</a>
+</div>
+
+<h2 class="h5">My Expenses</h2>
+<div class="table-responsive mb-4">
+    <table class="table table-sm table-striped align-middle">
+        <thead>
+            <tr>
+                <th>Description</th>
+                <th>Amount</th>
+                <th>Spent On</th>
+                <th>Status</th>
+                <th>Created</th>
+                <th class="text-end">Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+        @if (!Model.MyExpenses.Any())
+        {
+            <tr>
+                <td colspan="6" class="text-muted">No expenses yet.</td>
+            </tr>
+        }
+        else
+        {
+            foreach (var expense in Model.MyExpenses)
+            {
+                <tr>
+                    <td>@expense.Description</td>
+                    <td>@expense.Amount.ToString("C")</td>
+                    <td>@expense.SpentOnDate.ToLocalTime().ToString("d")</td>
+                    <td>
+                        <partial name="_StatusBadge" model="expense.Status" />
+                    </td>
+                    <td>@expense.CreatedAt.ToLocalTime().ToString("g")</td>
+                    <td class="text-end">
+                        <a class="btn btn-sm btn-outline-secondary" asp-page="/Expenses/Details" asp-route-id="@expense.Id">View</a>
+                        @if (expense.Status == ExpenseStatus.Draft)
+                        {
+                            <a class="btn btn-sm btn-outline-primary" asp-page="/Expenses/Edit" asp-route-id="@expense.Id">Edit</a>
+                            <form method="post" asp-page-handler="Submit" asp-route-id="@expense.Id" class="d-inline">
+                                <button type="submit" class="btn btn-sm btn-success">Submit</button>
+                            </form>
+                        }
+                    </td>
+                </tr>
+            }
+        }
+        </tbody>
+    </table>
+</div>
+
+<h2 class="h5">Pending Approvals</h2>
+<div class="table-responsive">
+    <table class="table table-sm table-striped align-middle">
+        <thead>
+            <tr>
+                <th>Description</th>
+                <th>Owner</th>
+                <th>Amount</th>
+                <th>Spent On</th>
+                <th>Status</th>
+                <th>Submitted</th>
+                <th class="text-end">Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+        @if (!Model.PendingApprovals.Any())
+        {
+            <tr>
+                <td colspan="7" class="text-muted">No pending approvals.</td>
+            </tr>
+        }
+        else
+        {
+            foreach (var expense in Model.PendingApprovals)
+            {
+                <tr>
+                    <td>@expense.Description</td>
+                    <td>@expense.Owner?.UserName</td>
+                    <td>@expense.Amount.ToString("C")</td>
+                    <td>@expense.SpentOnDate.ToLocalTime().ToString("d")</td>
+                    <td><partial name="_StatusBadge" model="expense.Status" /></td>
+                    <td>@expense.SubmittedAt?.ToLocalTime().ToString("g")</td>
+                    <td class="text-end">
+                        <a class="btn btn-sm btn-outline-secondary" asp-page="/Expenses/Details" asp-route-id="@expense.Id">View</a>
+                        <form method="post" asp-page-handler="Approve" asp-route-id="@expense.Id" class="d-inline">
+                            <button type="submit" class="btn btn-sm btn-success">Approve</button>
+                        </form>
+                        <form method="post" asp-page-handler="Reject" asp-route-id="@expense.Id" class="d-inline">
+                            <button type="submit" class="btn btn-sm btn-danger">Reject</button>
+                        </form>
+                    </td>
+                </tr>
+            }
+        }
+        </tbody>
+    </table>
+</div>
